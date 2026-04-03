@@ -194,77 +194,66 @@ def show_prediction_page():
     
     with tab1:
         st.subheader("Single Borrower Prediction")
-        
         with st.form("prediction_form"):
             col1, col2 = st.columns(2)
-            
             with col1:
-                age = st.number_input("Age", min_value=18, max_value=100, value=35)
-                gender = st.selectbox("Gender", ["Male", "Female", "Other"])
-                employment_type = st.selectbox("Employment Type", ["Salaried", "Self-Employed", "Business", "Unemployed"])
-                monthly_income = st.number_input("Monthly Income ($)", min_value=0, value=50000)
-                num_dependents = st.number_input("Number of Dependents", min_value=0, max_value=10, value=1)
-                loan_amount = st.number_input("Loan Amount ($)", min_value=0, value=100000)
-                loan_tenure = st.number_input("Loan Tenure (months)", min_value=1, value=36)
-                interest_rate = st.number_input("Interest Rate (%)", min_value=0.0, max_value=50.0, value=12.5)
-            
+                Age = st.number_input("Age", min_value=18, max_value=100, value=35)
+                Gender = st.selectbox("Gender", ["Male", "Female", "Other"])
+                Employment_Type = st.selectbox("Employment Type", ["Salaried", "Self-Employed", "Business", "Unemployed"])
+                Monthly_Income = st.number_input("Monthly Income", min_value=0, value=50000)
+                Num_Dependents = st.number_input("Num Dependents", min_value=0, max_value=10, value=1)
+                Loan_Amount = st.number_input("Loan Amount", min_value=0, value=100000)
+                Loan_Tenure = st.number_input("Loan Tenure (months)", min_value=1, value=36)
+                Interest_Rate = st.number_input("Interest Rate (%)", min_value=0.0, max_value=50.0, value=12.5)
             with col2:
-                loan_type = st.selectbox("Loan Type", ["Home", "Auto", "Personal", "Business", "Education"])
-                collateral_value = st.number_input("Collateral Value ($)", min_value=0, value=120000)
-                outstanding_loan = st.number_input("Outstanding Loan Amount ($)", min_value=0, value=80000)
-                monthly_emi = st.number_input("Monthly EMI ($)", min_value=0, value=3000)
-                payment_history = st.selectbox("Payment History", ["On-Time", "Delayed", "Missed"])
-                num_missed_payments = st.number_input("Number of Missed Payments", min_value=0, value=0)
-                days_past_due = st.number_input("Days Past Due", min_value=0, value=0)
-                collection_attempts = st.number_input("Collection Attempts", min_value=0, value=0)
-                collection_method = st.selectbox("Collection Method", ["Calls", "Emails", "Settlement Offer", "Legal Notice", "Debt Collectors"])
-                legal_action_taken = st.selectbox("Legal Action Taken", ["No", "Yes"])
-            
+                Loan_Type = st.selectbox("Loan Type", ["Home", "Auto", "Personal", "Business", "Education"])
+                Collateral_Value = st.number_input("Collateral Value", min_value=0, value=120000)
+                Outstanding_Loan_Amount = st.number_input("Outstanding Loan Amount", min_value=0, value=80000)
+                Monthly_EMI = st.number_input("Monthly EMI", min_value=0, value=3000)
+                Payment_History = st.selectbox("Payment History", ["On-Time", "Delayed", "Missed"])
+                Num_Missed_Payments = st.number_input("Num Missed Payments", min_value=0, value=0)
+                Days_Past_Due = st.number_input("Days Past Due", min_value=0, value=0)
+                Collection_Attempts = st.number_input("Collection Attempts", min_value=0, value=0)
+                Collection_Method = st.selectbox("Collection Method", ["Calls", "Emails", "Settlement Offer", "Legal Notice", "Debt Collectors"])
+                Legal_Action_Taken = st.selectbox("Legal Action Taken", ["No", "Yes"])
             submitted = st.form_submit_button("Predict Recovery Outcome", type="primary")
-            
             if submitted:
+                # Fields aligned with PredictionRequest schema v1
                 prediction_data = {
-                    "Age": age,
-                    "Gender": gender,
-                    "Employment_Type": employment_type,
-                    "Monthly_Income": monthly_income,
-                    "Num_Dependents": num_dependents,
-                    "Loan_Amount": loan_amount,
-                    "Loan_Tenure": loan_tenure,
-                    "Interest_Rate": interest_rate,
-                    "Loan_Type": loan_type,
-                    "Collateral_Value": collateral_value,
-                    "Outstanding_Loan_Amount": outstanding_loan,
-                    "Monthly_EMI": monthly_emi,
-                    "Payment_History": payment_history,
-                    "Num_Missed_Payments": num_missed_payments,
-                    "Days_Past_Due": days_past_due,
-                    "Collection_Attempts": collection_attempts,
-                    "Collection_Method": collection_method,
-                    "Legal_Action_Taken": legal_action_taken
+                    "Age": Age,
+                    "Gender": Gender,
+                    "Employment_Type": Employment_Type,
+                    "Monthly_Income": Monthly_Income,
+                    "Num_Dependents": Num_Dependents,
+                    "Loan_Amount": Loan_Amount,
+                    "Loan_Tenure": Loan_Tenure,
+                    "Interest_Rate": Interest_Rate,
+                    "Loan_Type": Loan_Type,
+                    "Collateral_Value": Collateral_Value,
+                    "Outstanding_Loan_Amount": Outstanding_Loan_Amount,
+                    "Monthly_EMI": Monthly_EMI,
+                    "Payment_History": Payment_History,
+                    "Num_Missed_Payments": Num_Missed_Payments,
+                    "Days_Past_Due": Days_Past_Due,
+                    "Collection_Attempts": Collection_Attempts,
+                    "Collection_Method": Collection_Method,
+                    "Legal_Action_Taken": Legal_Action_Taken
                 }
-                
                 try:
                     with st.spinner("Analyzing borrower data..."):
+                        # Fields aligned with PredictionRequest schema v1
                         response = requests.post(f"{API_BASE}/predict", json=prediction_data)
-                        
                         if response.status_code == 200:
                             result = response.json()
-                            
-                            # Display results
                             st.success("Prediction completed successfully!")
-                            
                             col1, col2, col3 = st.columns(3)
-                            
                             with col1:
-                                prediction_map = {0: "Not Recovered", 1: "Partially Recovered", 2: "Fully Recovered"}
+                                prediction_map = {0: "Written Off", 1: "Partially Recovered", 2: "Fully Recovered"}
                                 prediction_text = prediction_map.get(result['prediction'], "Unknown")
                                 st.metric("Predicted Outcome", prediction_text)
-                            
                             with col2:
                                 confidence = result['probability']
                                 st.metric("Confidence", f"{confidence:.1%}")
-                            
                             with col3:
                                 risk_level = result['risk_level']
                                 risk_color = {
@@ -273,47 +262,42 @@ def show_prediction_page():
                                     "Low": "strategy-low"
                                 }.get(risk_level, "")
                                 st.markdown(f'<div class="{risk_color}">Risk Level: {risk_level}</div>', unsafe_allow_html=True)
-                            
-                            # Recovery strategy
                             st.subheader("🎯 Recommended Recovery Strategy")
                             st.info(f"**{result['recovery_strategy']}**")
-                            
                             st.subheader("📋 Recommended Actions")
                             for i, action in enumerate(result['recommended_actions'], 1):
                                 st.write(f"{i}. {action}")
-                        
                         else:
                             st.error(f"Prediction failed: {response.text}")
-                
                 except Exception as e:
                     st.error(f"Prediction error: {str(e)}")
     
     with tab2:
         st.subheader("Batch Prediction")
         st.info("Upload a CSV file with multiple borrower records for batch processing.")
-        
         uploaded_file = st.file_uploader("Choose CSV file", type="csv")
-        
         if uploaded_file is not None:
             try:
                 df = pd.read_csv(uploaded_file)
                 st.write("Preview of uploaded data:")
                 st.dataframe(df.head())
-                
                 if st.button("Process Batch Prediction"):
                     with st.spinner("Processing batch prediction..."):
-                        batch_data = {"borrowers": df.to_dict('records')}
+                        # Fields aligned with PredictionRequest schema v1
+                        # Ensure all 18 fields are present in each record
+                        required_fields = [
+                            "Age", "Gender", "Employment_Type", "Monthly_Income", "Num_Dependents", "Loan_Amount", "Loan_Tenure", "Interest_Rate", "Loan_Type", "Collateral_Value", "Outstanding_Loan_Amount", "Monthly_EMI", "Payment_History", "Num_Missed_Payments", "Days_Past_Due", "Collection_Attempts", "Collection_Method", "Legal_Action_Taken"
+                        ]
+                        for col in required_fields:
+                            if col not in df.columns:
+                                df[col] = 0 if df[col].dtype.kind in 'biufc' else ""
+                        batch_data = {"borrowers": df[required_fields].to_dict('records')}
                         response = requests.post(f"{API_BASE}/predict/batch", json=batch_data)
-                        
                         if response.status_code == 200:
                             result = response.json()
                             st.success(f"Batch processing completed! Processed {result['total_processed']} records.")
-                            
-                            # Convert results to DataFrame for display
                             results_df = pd.DataFrame(result['predictions'])
                             st.dataframe(results_df)
-                            
-                            # Download results
                             csv = results_df.to_csv(index=False)
                             st.download_button(
                                 "Download Results",
@@ -324,7 +308,6 @@ def show_prediction_page():
                             )
                         else:
                             st.error("Batch prediction failed")
-            
             except Exception as e:
                 st.error(f"Error processing file: {str(e)}")
 
@@ -360,8 +343,8 @@ def show_evaluation_page():
                 fig = px.imshow(
                     cm,
                     labels=dict(x="Predicted", y="Actual", color="Count"),
-                    x=['Not Recovered', 'Partially Recovered', 'Fully Recovered'],
-                    y=['Not Recovered', 'Partially Recovered', 'Fully Recovered']
+                    x=['Written Off', 'Partially Recovered', 'Fully Recovered'],
+                    y=['Written Off', 'Partially Recovered', 'Fully Recovered']
                 )
                 st.plotly_chart(fig)
                 

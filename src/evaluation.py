@@ -51,7 +51,36 @@ def evaluate_model(model, X_test, y_test, feature_names=None):
         sorted_features = sorted(feature_importance.items(), key=lambda x: x[1], reverse=True)[:10]
     else:
         sorted_features = []
-    
+
+    # SHAP explainability (top 5 features per prediction)
+    try:
+        import shap
+        explainer = shap.TreeExplainer(model)
+        shap_values = explainer.shap_values(X_test)
+        # For multiclass, shap_values is a list (one per class)
+        if isinstance(shap_values, list):
+            # Use predicted class for each sample
+            y_pred = model.predict(X_test)
+            top_shap_features = []
+            for i, row in enumerate(X_test):
+                class_idx = y_pred[i]
+                shap_row = shap_values[class_idx][i]
+                # Get top 5 features for this prediction
+                feature_contribs = list(zip(feature_names, shap_row))
+                feature_contribs = sorted(feature_contribs, key=lambda x: abs(x[1]), reverse=True)[:5]
+                top_shap_features.append(feature_contribs)
+        else:
+            # Binary case
+            top_shap_features = []
+            for i, row in enumerate(X_test):
+                shap_row = shap_values[i]
+                feature_contribs = list(zip(feature_names, shap_row))
+                feature_contribs = sorted(feature_contribs, key=lambda x: abs(x[1]), reverse=True)[:5]
+                top_shap_features.append(feature_contribs)
+    except Exception as e:
+        print(f"[SHAP] Error computing SHAP values: {e}")
+        top_shap_features = None
+
     # Compile results
     evaluation_results = {
         'accuracy': float(accuracy),
@@ -62,7 +91,8 @@ def evaluate_model(model, X_test, y_test, feature_names=None):
         'confusion_matrix': cm.tolist(),
         'classification_report': class_report,
         'top_features': sorted_features,
-        'class_names': class_names
+        'class_names': class_names,
+        'shap_top_features': top_shap_features
     }
     
     # Save results

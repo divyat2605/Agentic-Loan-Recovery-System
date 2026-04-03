@@ -24,7 +24,7 @@ def generate_recovery_strategy(prediction_result: dict) -> str:
         else:
             return "Collection Agency Referral + Legal Review"
     
-    else:  # Not Recovered / High Risk
+    else:  # Written Off / High Risk
         if probability > 0.8:
             if days_past_due > 90:
                 return "Immediate Legal Action + Debt Collection"

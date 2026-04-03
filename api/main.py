@@ -9,7 +9,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Import routes using the full path from api package
-from api.routes import train, predict, monitoring, features  # Add features
+from api.routes import train, predict, monitoring, features, advisor
 
 app = FastAPI(
     title="Smart Loan Recovery System API",
@@ -30,7 +30,8 @@ app.add_middleware(
 app.include_router(train.router, prefix="/api/v1", tags=["training"])
 app.include_router(predict.router, prefix="/api/v1", tags=["prediction"])
 app.include_router(monitoring.router, prefix="/api/v1", tags=["monitoring"])
-app.include_router(features.router, prefix="/api/v1", tags=["features"])  # Add this
+app.include_router(features.router, prefix="/api/v1", tags=["features"])
+app.include_router(advisor.router, prefix="/api/v1", tags=["advisor"])
 
 @app.get("/")
 async def root():

@@ -22,7 +22,7 @@ def train_recovery_model(X_train, y_train, X_test, y_test) -> Tuple[RandomForest
         # Create models directory if it doesn't exist
         os.makedirs("models", exist_ok=True)
         
-        model = RandomForestClassifier(n_estimators=N_ESTIMATORS, random_state=RANDOM_STATE)
+        model = RandomForestClassifier(n_estimators=N_ESTIMATORS, random_state=RANDOM_STATE, class_weight='balanced')
         model.fit(X_train, y_train)
 
         preds = model.predict(X_test)
@@ -59,9 +59,9 @@ def tune_hyperparameters(X_train, y_train):
     }
 
     grid_search = GridSearchCV(
-        estimator=RandomForestClassifier(random_state=RANDOM_STATE),
+        estimator=RandomForestClassifier(random_state=RANDOM_STATE, class_weight='balanced'),
         param_grid=param_grid,
-        cv=3,
+        cv=5,
         n_jobs=-1,
         verbose=2
     )

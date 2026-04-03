@@ -95,16 +95,33 @@ def predict_outcome(input_data: dict):
         # Make prediction
         prediction = model.predict(X_scaled)[0]
         prediction_proba = model.predict_proba(X_scaled)[0]
-        
+
+        # SHAP explainability for this prediction
+        try:
+            import shap
+            explainer = shap.TreeExplainer(model)
+            shap_values = explainer.shap_values(X_scaled)
+            # For multiclass, shap_values is a list (one per class)
+            if isinstance(shap_values, list):
+                shap_row = shap_values[prediction][0]
+            else:
+                shap_row = shap_values[0]
+            feature_contribs = list(zip(feature_names, shap_row))
+            top_shap_features = sorted(feature_contribs, key=lambda x: abs(x[1]), reverse=True)[:5]
+        except Exception as e:
+            print(f"[SHAP] Error computing SHAP values: {e}")
+            top_shap_features = None
+
         log_event("PREDICT_SUCCESS", {
             "prediction": int(prediction),
             "probability": float(max(prediction_proba))
         })
-        
+
         return {
             "prediction": int(prediction),
             "probability": float(max(prediction_proba)),
-            "class_probabilities": prediction_proba.tolist()
+            "class_probabilities": prediction_proba.tolist(),
+            "shap_top_features": top_shap_features
         }
     except Exception as e:
         log_error("PREDICT_FAILED", {"exception": str(e)})
